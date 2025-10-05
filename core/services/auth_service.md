@@ -1,32 +1,23 @@
-# Auth Service¶
+## Класс AuthService
 
-##  `app.core.services.auth_service` ¶
+**Сервис для аутентификации пользователей.**
 
-### Attributes¶
+---
+### init
+**Конструктор.**
 
-### Classes¶
+**Args:**
+- `repository (RepositoryInterface)`: Репозиторий
+- `security (SecurityService)`: Секьюрити сервис
 
-####  `AuthService(repository, security)` ¶
-
-Сервис для аутентификации пользователей.
-
-Конструктор.
-
-Parameters:
-
-Name | Type | Description | Default  
-`repository` |  `RepositoryInterface` |  Репозиторий |  _required_  
-`security` |  `[SecurityService](../security_service/#app.core.services.security_service.SecurityService "SecurityService \(app.core.services.security_service.SecurityService\)")` |  Секьюрити сервис |  _required_  
-
-    
-    
+```python
     def __init__(
         self,
         repository: RepositoryInterface,
         security: SecurityService,
     ):
         """Конструктор.
-    
+
         Args:
             repository (RepositoryInterface): Репозиторий
             security (SecurityService): Секьюрити сервис
@@ -34,18 +25,12 @@ Name | Type | Description | Default
         self._repo = repository
         self._security = security
         pass
-      
-  
-  
-##### Functions¶
+```
+---
+### auth_existing_user
+**Аутентификация существующего пользователя по email или username.**
 
-######  `auth_existing_user(identifier, password)` `async` ¶
-
-Аутентификация существующего пользователя по email или username.
-
-
-    
-    
+```python
     async def auth_existing_user(
         self, identifier: str, password: str
     ) -> tuple[UserDTO, str]:
@@ -54,17 +39,17 @@ Name | Type | Description | Default
             query = {"email": identifier.lower()}
         else:
             query = {"username": identifier}
-    
+
         user = await self._repo.get_one(query)
         if not user:
             raise InvalidEmailOrPassword
-    
+
         hash, salt = self._security.deserialize_hash(user["password_hash"])
         if not self._security.verify_hash(
             password=password, salt=salt, hash_=hash
         ):
             raise InvalidEmailOrPassword
-    
+
         payload = jam.make_payload(
             exp=config.JWT_EXPIRE_TIME,
             data={
@@ -73,26 +58,22 @@ Name | Type | Description | Default
                 "username": user["username"],
             },
         )
-    
+
         token = jam.gen_jwt_token(payload)
-    
+
         user_dto = UserDTO(
             id=str(user["_id"]),
             username=user["username"],
             email=user["email"],
         )
-    
+
         return user_dto, token
-      
-  
-  
-######  `get_current_user(request, container)` `async` `staticmethod` ¶
+```
+---
+### get_current_user
+**Возвращает текущего пользователя или None, если не авторизован.**
 
-Возвращает текущего пользователя или None, если не авторизован.
-
-
-    
-    
+```python
     @staticmethod
     async def get_current_user(
         request: Request, container: Container
@@ -101,7 +82,7 @@ Name | Type | Description | Default
         token = request.cookies.get("token")
         if not token:
             return None
-    
+
         try:
             payload = jam.verify_jwt_token(
                 token=token, check_exp=True, check_list=False
@@ -109,13 +90,12 @@ Name | Type | Description | Default
             user_id = payload["data"]["user_id"]
         except Exception:
             return None
-    
+
         user_service = container.resolve(UserService)
         user = await user_service.get_user_by_id(user_id)
         if not user:
             return None
-    
+
         return UserDTO.fromrow(user)
-      
-  
-  
+```
+---

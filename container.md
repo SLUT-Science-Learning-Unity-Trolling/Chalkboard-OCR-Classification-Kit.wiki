@@ -1,55 +1,43 @@
-# Container¶
+### build_container
+**Билдер контейнера.**
 
-##  `app.container` ¶
+```python
+def build_container() -> Container:
+    """Билдер контейнера."""
+    container = Container()
 
-### Classes¶
+    container.register(MongoGateway, factory=lambda: MongoGateway())
 
-### Functions¶
+    container.register(
+        MongoRepo,
+        factory=lambda: MongoRepo(
+            gateway=container.resolve(MongoGateway),
+            collection_name="users",
+        ),
+    )
 
-####  `build_container()` ¶
+    container.register(SecurityService, factory=lambda: SecurityService())
+    container.register(ValidationService, factory=lambda: ValidationService())
 
-Билдер контейнера.
+    container.register(
+        UserService,
+        factory=lambda: UserService(
+            repository=container.resolve(MongoRepo),
+            security=container.resolve(SecurityService),
+            validator=container.resolve(ValidationService),
+        ),
+    )
 
+    container.register(
+        AuthService,
+        factory=lambda: AuthService(
+            repository=container.resolve(MongoRepo),
+            security=container.resolve(SecurityService),
+        ),
+    )
 
-    
-    
-    def build_container() -> Container:
-        """Билдер контейнера."""
-        container = Container()
-    
-        container.register(MongoGateway, factory=lambda: MongoGateway())
-    
-        container.register(
-            MongoRepo,
-            factory=lambda: MongoRepo(
-                gateway=container.resolve(MongoGateway),
-                collection_name="users",
-            ),
-        )
-    
-        container.register(SecurityService, factory=lambda: SecurityService())
-        container.register(ValidationService, factory=lambda: ValidationService())
-    
-        container.register(
-            UserService,
-            factory=lambda: UserService(
-                repository=container.resolve(MongoRepo),
-                security=container.resolve(SecurityService),
-                validator=container.resolve(ValidationService),
-            ),
-        )
-    
-        container.register(
-            AuthService,
-            factory=lambda: AuthService(
-                repository=container.resolve(MongoRepo),
-                security=container.resolve(SecurityService),
-            ),
-        )
-    
-        container.register("config", instance=Config())
-    
-        return container
-      
-  
-  
+    container.register("config", instance=Config())
+
+    return container
+```
+---

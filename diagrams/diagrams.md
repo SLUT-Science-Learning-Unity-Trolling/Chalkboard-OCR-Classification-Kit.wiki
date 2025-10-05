@@ -1,14 +1,11 @@
-# Диаграммы проекта¶
+# Диаграммы проекта
 
-## Бизнес-логика¶
+## Бизнес-логика
 
-Бизнес-логика
+!!! image "Бизнес-логика"
+    ![Бизнес-логика](../diagrams/business_logic_diagram.png){loading=lazy style="display: block; margin-left: auto; margin-right: auto;"}
 
-[![Бизнес-
-логика](../business_logic_diagram.png)](../business_logic_diagram.png)
+## Архитектура
 
-## Архитектура¶
-
-Архитектура
-
-[![Архитектура](../tech_architecture_diagram.png)](../tech_architecture_diagram.png)
+!!! image "Архитектура"
+    ![Архитектура](../diagrams/tech_architecture_diagram.png){loading=lazy style="display: block; margin-left: auto; margin-right: auto;"}

@@ -1,141 +1,115 @@
-# Auth Errors¶
+## Класс PasswordDontMatch
 
-##  `app.core.errors.auth` ¶
+**Исключение, возникающее при несовпадении паролей.**
 
-### Classes¶
+---
+### init
+**Конструктор.**
 
-####  `EmailAlreadyTaken(message='Email уже зарегистрирован.')` ¶
+**Args:**
+- `message (str | Exception, optional)`: Сообщение об ошибке".
 
-Bases: `Exception`
-
-Исключение, возникающее при зарегистрированном email.
-
-Конструктор.
-
-Parameters:
-
-Name | Type | Description | Default  
-`message` |  `str | Exception` |  Сообщение об ошибке". |  `'Email уже зарегистрирован.'`  
-
-    
-    
-    def __init__(
-        self, message: str | Exception = "Email уже зарегистрирован."
-    ) -> None:
-        """Конструктор.
-    
-        Args:
-            message (str | Exception, optional): Сообщение об ошибке".
-        """
-        self.message: str | Exception = message
-      
-  
-  
-####  `EmailValidationError(message='Введите корректный email.')` ¶
-
-Bases: `Exception`
-
-Исключение, возникающее при невалидном email.
-
-Конструктор.
-
-Parameters:
-
-Name | Type | Description | Default  
-`message` |  `str | Exception` |  Сообщение об ошибке". |  `'Введите корректный email.'`  
-
-    
-    
-    def __init__(
-        self, message: str | Exception = "Введите корректный email."
-    ) -> None:
-        """Конструктор.
-    
-        Args:
-            message (str | Exception, optional): Сообщение об ошибке".
-        """
-        self.message: str | Exception = message
-      
-  
-  
-####  `InvalidEmailOrPassword(message='Неверный логин или пароль.')` ¶
-
-Bases: `Exception`
-
-Исключение, возникающее при невалидном логине или пароле.
-
-Конструктор.
-
-Parameters:
-
-Name | Type | Description | Default  
-`message` |  `str | Exception` |  Сообщение об ошибке". |  `'Неверный логин или пароль.'`  
-
-    
-    
-    def __init__(
-        self, message: str | Exception = "Неверный логин или пароль."
-    ) -> None:
-        """Конструктор.
-    
-        Args:
-            message (str | Exception, optional): Сообщение об ошибке".
-        """
-        self.message: str | Exception = message
-      
-  
-  
-####  `PasswordDontMatch(message='Пароли не совпадают.')` ¶
-
-Bases: `Exception`
-
-Исключение, возникающее при несовпадении паролей.
-
-Конструктор.
-
-Parameters:
-
-Name | Type | Description | Default  
-`message` |  `str | Exception` |  Сообщение об ошибке". |  `'Пароли не совпадают.'`  
-
-    
-    
+```python
     def __init__(
         self, message: str | Exception = "Пароли не совпадают."
     ) -> None:
         """Конструктор.
-    
+
         Args:
             message (str | Exception, optional): Сообщение об ошибке".
         """
         self.message: str | Exception = message
-      
-  
-  
-####  `UsernameAlreadyTaken(message='Данный логин уже зарегистрирован.')` ¶
+```
+---
+## Класс EmailValidationError
 
-Bases: `Exception`
+**Исключение, возникающее при невалидном email.**
 
-Исключение, возникающее при зарегистрированном email.
+---
+### init
+**Конструктор.**
 
-Конструктор.
+**Args:**
+- `message (str | Exception, optional)`: Сообщение об ошибке".
 
-Parameters:
+```python
+    def __init__(
+        self, message: str | Exception = "Введите корректный email."
+    ) -> None:
+        """Конструктор.
 
-Name | Type | Description | Default  
-`message` |  `str | Exception` |  Сообщение об ошибке". |  `'Данный логин уже зарегистрирован.'`  
+        Args:
+            message (str | Exception, optional): Сообщение об ошибке".
+        """
+        self.message: str | Exception = message
+```
+---
+## Класс EmailAlreadyTaken
 
-    
-    
+**Исключение, возникающее при зарегистрированном email.**
+
+---
+### init
+**Конструктор.**
+
+**Args:**
+- `message (str | Exception, optional)`: Сообщение об ошибке".
+
+```python
+    def __init__(
+        self, message: str | Exception = "Email уже зарегистрирован."
+    ) -> None:
+        """Конструктор.
+
+        Args:
+            message (str | Exception, optional): Сообщение об ошибке".
+        """
+        self.message: str | Exception = message
+```
+---
+## Класс UsernameAlreadyTaken
+
+**Исключение, возникающее при зарегистрированном email.**
+
+---
+### init
+**Конструктор.**
+
+**Args:**
+- `message (str | Exception, optional)`: Сообщение об ошибке".
+
+```python
     def __init__(
         self, message: str | Exception = "Данный логин уже зарегистрирован."
     ) -> None:
         """Конструктор.
-    
+
         Args:
             message (str | Exception, optional): Сообщение об ошибке".
         """
         self.message: str | Exception = message
-      
-  
-  
+```
+---
+## Класс InvalidEmailOrPassword
+
+**Исключение, возникающее при невалидном логине или пароле.**
+
+---
+### init
+**Конструктор.**
+
+**Args:**
+- `message (str | Exception, optional)`: Сообщение об ошибке".
+
+```python
+    def __init__(
+        self, message: str | Exception = "Неверный логин или пароль."
+    ) -> None:
+        """Конструктор.
+
+        Args:
+            message (str | Exception, optional): Сообщение об ошибке".
+        """
+        self.message: str | Exception = message
+```
+---

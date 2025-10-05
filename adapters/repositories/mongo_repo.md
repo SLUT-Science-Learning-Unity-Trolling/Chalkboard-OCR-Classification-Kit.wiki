@@ -1,124 +1,172 @@
-# MongoRepo¶
+## Класс MongoRepo
 
-`MongoRepo` — это реализация интерфейса `RepositoryInterface` для работы с
-MongoDB в проекте **Chalkboard OCR Classification Kit**. Использует библиотеку
-`motor` для асинхронного взаимодействия с MongoDB и `pydantic` для валидации
-данных.
+**Репозиторий для работы с mongodb.**
 
-Info
+---
+### init
+**Конструктор.**
 
-Класс предназначен для работы с коллекцией MongoDB. Все методы возвращают
-данные в формате словарей
+**Args:**
+- `gateway (DBGatewayInterface)`: Гейт подключения к бд
+- `collection_name (str)`: Имя коллекции
 
-## Инициализация¶
+```python
+    def __init__(
+        self, gateway: DBGatewayInterface, collection_name: str
+    ) -> None:
+        """Конструктор.
 
-    
-    
-    from motor.motor_asyncio import AsyncIOMotorCollection
-    from pydantic import BaseModel
-    from app.repositories.mongo_repo import MongoRepo
-    
-    class MyModel(BaseModel):
-        id: str
-        name: str
-    
-    collection = AsyncIOMotorCollection(...)  # Коллекция MongoDB
-    repo = MongoRepo(collection=collection, model=MyModel)
-    
+        Args:
+            gateway (DBGatewayInterface): Гейт подключения к бд
+            collection_name (str): Имя коллекции
+        """
+        self.__gw = gateway
+        self.collection_name = collection_name
+```
+---
+### _init_collection
 
-  * **Параметры** :
-  * `collection: AsyncIOMotorCollection`: Коллекция MongoDB для работы.
-  * `model: Type[BaseModel]`: Pydantic-модель для валидации данных.
+```python
+    async def _init_collection(self) -> AsyncCollection:
+        return await self.__gw.get_collection(self.collection_name)  # type: ignore
+```
+---
+### add
+**Добавление документа в БД.**
 
-## Методы¶
+**Args:**
+- `data (dict[str, Any])`: Документ
 
-### `get_one(query: dict[str, Any]) -> Optional[dict[str, Any]]`¶
+**Returns:**
+- `ObjectId: ID нового документа`
 
-Ищет и возвращает один документ по заданному запросу.
+```python
+    async def add(self, data: dict[str, Any]) -> ObjectId:
+        """Добавление документа в БД.
 
-  * **Параметры** :
-  * `query: dict[str, Any]`: Фильтр для поиска (например, `{"id": "123"}`).
-  * **Возвращает** : Словарь, соответствующий Pydantic-модели, или `None`, если документ не найден.
+        Args:
+            data (dict[str, Any]): Документ
 
-**Пример** :
+        Returns:
+            ObjectId: ID нового документа
+        """
+        collection = await self._init_collection()
+        result = await collection.insert_one(data)
+        return result.inserted_id
+```
+---
+### get_one
+**Получение конкретного объекта из БД.**
 
-    
-    
-    document = await repo.get_one({"id": "123"})
-    if document:
-        print(document["name"])  # Доступ к полям словаря
-    
+**Args:**
+- `query (dict[str, Any])`: Поисковый запрос
 
-### `get_all(query: dict[str, Any]) -> List[dict[str, Any]]`¶
+**Returns:**
+- `dict[str, Any]: Результат поиска`
 
-Возвращает список всех документов, соответствующих запросу.
+```python
+    async def get_one(self, query: dict[str, Any]) -> dict[str, Any]:
+        """Получение конкретного объекта из БД.
 
-  * **Параметры** :
-  * `query: dict[str, Any]`: Фильтр для поиска (опционально, например, `{}` для всех документов).
-  * **Возвращает** : Список словарей, соответствующих Pydantic-модели.
+        Args:
+            query (dict[str, Any]): Поисковый запрос
 
-**Пример** :
+        Returns:
+            dict[str, Any]: Результат поиска
+        """
+        collection = await self._init_collection()
+        result = await collection.find_one(query)
+        return result
+```
+---
+### get_many
+**Получение N объектов из БД.**
 
-    
-    
-    documents = await repo.get_all({})
-    for doc in documents:
-        print(doc["name"])
-    
+**Args:**
+- `query (dit[str, Any])`: Поисковый запрос
+- `limit (int)`: Кол-во объектов
 
-### `add(document: dict[str, Any]) -> dict[str, Any]`¶
+**Returns:**
+- `list[dict[str, Any]]: Результат поиска`
 
-Создаёт новый документ в коллекции.
+```python
+    async def get_many(
+        self, query: dict[str, Any], limit: int = 10
+    ) -> list[dict[str, Any]]:
+        """Получение N объектов из БД.
 
-  * **Параметры** :
-  * `document: dict[str, Any]`: Данные для создания документа.
-  * **Возвращает** : Словарь, соответствующий созданной Pydantic-модели.
+        Args:
+            query (dit[str, Any]): Поисковый запрос
+            limit (int): Кол-во объектов
 
-**Пример** :
+        Returns:
+            list[dict[str, Any]]: Результат поиска
+        """
+        collection = await self._init_collection()
+        result = collection.find(query).limit(limit)
+        return await result.to_list()
+```
+---
+### update
+**Обновление документа.**
 
-    
-    
-    new_doc = await repo.add({"id": "123", "name": "Example"})
-    print(new_doc["id"])  # "123"
-    
+**Args:**
+- `query (dict[str, Any])`: Поисковый запрос
+- `update_data (dict[str, Any])`: Данные для обновления
 
-### `get_or_create(document: dict[str, Any]) -> Tuple[dict[str, Any], bool]`¶
+**Returns:**
+- `dict[str, Any]: Обновленный документ`
 
-Ищет документ по критериям, а если он не найден — создаёт новый.
+```python
+    async def update(
+        self, query: dict[str, Any], update_data: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Обновление документа.
 
-  * **Параметры** :
-  * `document: dict[str, Any]`: Данные для поиска или создания.
-  * **Возвращает** : Кортеж из словаря (Pydantic-модель) и флага (`True`, если создан; `False`, если найден).
+        Args:
+            query (dict[str, Any]): Поисковый запрос
+            update_data (dict[str, Any]): Данные для обновления
 
-**Пример** :
+        Returns:
+            dict[str, Any]: Обновленный документ
+        """
+        collection = await self._init_collection()
+        result = await collection.find_one_and_update(
+            filter=query, update=update_data
+        )
+        return result
+```
+---
+### delete
+**Удаление объекта.**
 
-    
-    
-    doc, created = await repo.get_or_create({"id": "123", "name": "Example"})
-    print(doc["name"], created)  # "Example", True (или False, если уже существует)
-    
+**Args:**
+- `query (dict[str, Any])`: Поисковый запрос
 
-### `update(query: dict[str, Any], update_data: dict[str, Any]) -> dict[str,
-Any]`¶
+**Returns:**
+- `bool: Результат операции`
 
-Обновляет существующий документ по заданному запросу.
+**Exceptions:**
+- `ValueError: При неудачной операции`
 
-  * **Параметры** :
-  * `query: dict[str, Any]`: Фильтр для поиска документа.
-  * `update_data: dict[str, Any]`: Данные для обновления.
-  * **Возвращает** : Словарь, соответствующий обновлённой Pydantic-модели.
+```python
+    async def delete(self, query: dict[str, Any]) -> bool:
+        """Удаление объекта.
 
-**Пример** :
+        Args:
+            query (dict[str, Any]): Поисковый запрос
 
-    
-    
-    updated_doc = await repo.update({"id": "123"}, {"name": "New Name"})
-    print(updated_doc["name"])  # "New Name"
-    
+        Returns:
+            bool: Результат операции
 
-## Примечания¶
-
-  * Все методы используют Pydantic для валидации данных, обеспечивая типобезопасность.
-  * Метод `model_dump(exclude_unset=True)` исключает неустановленные поля при создании или обновлении.
-  * Для работы требуется настроенная коллекция MongoDB через `motor.motor_asyncio`.
-  * Все возвращаемые данные преобразуются в словари через `model_dump()` для соответствия интерфейсу.
+        Raises:
+            ValueError: При неудачной операции
+        """
+        try:
+            collection = await self._init_collection()
+            await collection.find_one_and_delete(query)
+            return True
+        except Exception as e:
+            raise ValueError(e)
+```
+---

@@ -1,28 +1,15 @@
-# DB Interface¶
+## Класс DBGatewayInterface
 
-##  `app.adapters.interfaces.db` ¶
+**Гейтвей для подключения к базе данных.**
 
-### Classes¶
+---
+### get_connection
+**Получение или создание коннекшена.**
 
-####  `DBGatewayInterface` ¶
-
-Bases: `ABC`
-
-Гейтвей для подключения к базе данных.
-
-##### Functions¶
-
-######  `get_connection(**kwargs)` `abstractmethod` ¶
-
-Получение или создание коннекшена.
-
-
-    
-    
+```python
     @abstractmethod
     def get_connection(self, **kwargs: dict[str, Any]) -> Any:
         """Получение или создание коннекшена."""
         raise NotImplementedError
-      
-  
-  
+```
+---
