@@ -368,9 +368,8 @@ def create_docs(src_dirs: list[Path], dst_dir: Path) -> None:
 ---
 ## rename_wiki_files_by_header:
 #### Переименовывает .md файлы в .wiki_tmp на основании второй строки исходных .py файлов.
-Если вторая строка файла начинается с `# `, используется её содержимое
-(без решётки и пробелов) как новое имя Markdown-файла. Если такого заголовка нет,
-имя остаётся прежним.
+Если вторая строка файла начинается с # , используется её содержимое (без решётки и пробелов) как новое имя Markdown-файла. 
+Если такого заголовка нет, имя остаётся прежним.
 
 #### Аргументы
 | Аргумент | Тип | Описание |
@@ -380,15 +379,13 @@ def create_docs(src_dirs: list[Path], dst_dir: Path) -> None:
 
 ```python
 def rename_wiki_files_by_header(local_wiki_dir: Path, docs_dir: Path) -> None:
-    """Переименовывает .md файлы в .wiki_tmp на основании второй строки исходных .py файлов.
-
-    Если вторая строка файла начинается с `# `, используется её содержимое
-    (без решётки и пробелов) как новое имя Markdown-файла. Если такого заголовка нет,
-    имя остаётся прежним.
-
-    Args:
-        local_wiki_dir (Path): Локальная директория Wiki (.wiki_tmp)
-        docs_dir (Path): Папка с документацией (docs/)
+    """Переименовывает .md файлы в .wiki_tmp на основании второй строки исходных .py файлов. 
+    Если вторая строка файла начинается с # , используется её содержимое (без решётки и пробелов) как новое имя Markdown-файла. 
+    Если такого заголовка нет, имя остаётся прежним. 
+    
+    Args: 
+        local_wiki_dir (Path): Локальная директория Wiki (.wiki_tmp) 
+        docs_dir (Path): Папка с документацией (docs/) 
     """
     for root, _, files in os.walk(local_wiki_dir):
         for file in files:
@@ -396,14 +393,23 @@ def rename_wiki_files_by_header(local_wiki_dir: Path, docs_dir: Path) -> None:
                 continue
 
             md_path = Path(root) / file
-            # Определяем соответствующий .py файл в docs_dir по структуре директорий
+            # Путь относительно wiki_tmp
             rel_path = md_path.relative_to(local_wiki_dir)
+            # Ищем соответствующий .py в docs/ — без добавления "docs/" ещё раз
             py_source = docs_dir / rel_path
             py_source = py_source.with_suffix(".py")
 
-            # Если исходного Python-файла нет — пропускаем
+            # 🟢 Добавляем проверку всех исходных директорий, если не найдено
             if not py_source.exists():
-                continue
+                for src_dir in PROJECT_DIRS:
+                    possible_py = src_dir / rel_path
+                    possible_py = possible_py.with_suffix(".py")
+                    if possible_py.exists():
+                        py_source = possible_py
+                        break
+
+            if not py_source.exists():
+                continue  # если так и не нашли — пропускаем
 
             try:
                 with open(py_source, encoding="utf-8") as f:
@@ -411,7 +417,6 @@ def rename_wiki_files_by_header(local_wiki_dir: Path, docs_dir: Path) -> None:
                 if len(lines) < 2:
                     continue
                 second_line = lines[1].strip()
-                # Проверяем формат строки — должна начинаться с "# "
                 if second_line.startswith("# "):
                     new_name = second_line[2:].strip()
                     if not new_name:
