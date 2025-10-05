@@ -9,7 +9,7 @@
 #### Аргументы
 | Аргумент | Тип | Описание |
 |----------|-----|----------|
-| `password` | `` | Пароль |
+| `password` | `str` | Пароль |
 
 #### Возвращает
 | Тип | Описание |
@@ -19,11 +19,12 @@
 ```python
     def hash_password(self, password: str) -> tuple[str, str]:
         """Функция хэширования пароля.
-            Args:
-                password: Пароль
-                
-            Returns:
-                tuple[str, str]: salt, hash
+
+        Args:
+            password (str): Пароль
+
+        Returns:
+            tuple[str, str]: salt, hash
         """
         return utils.hash_password(password, salt_size=36)
 ```
@@ -34,8 +35,8 @@
 #### Аргументы
 | Аргумент | Тип | Описание |
 |----------|-----|----------|
-| `salt` | `` | Соль |
-| `hash_` | `` | Хэш |
+| `salt` | `str` | Соль |
+| `hash_` | `str` | Хэш |
 
 #### Возвращает
 | Тип | Описание |
@@ -45,12 +46,13 @@
 ```python
     def serialize_hash(self, salt: str, hash_: str) -> str:
         """Функция сериализации хэша пароля.
-            Args:
-                salt: Соль
-                hash_: Хэш
 
-            Returns:
-                str: сериализованный хэш
+        Args:
+            salt (str): Соль
+            hash_ (str): Хэш
+
+        Returns:
+            str: сериализованный хэш
         """
         return utils.serialize_hash(salt, hash_)
 ```
@@ -61,7 +63,7 @@
 #### Аргументы
 | Аргумент | Тип | Описание |
 |----------|-----|----------|
-| `data` | `` | Сериализованный хэш |
+| `data` | `str` | Сериализованный хэш |
 
 #### Возвращает
 | Тип | Описание |
@@ -71,11 +73,12 @@
 ```python
     def deserialize_hash(self, data: str) -> tuple[str, str]:
         """Функция десериализации хэша пароля.
-            Args:
-                data: Сериализованный хэш
 
-            Returns:
-                tuple[str, str]: salt, hash
+        Args:
+            data (str): Сериализованный хэш
+
+        Returns:
+            tuple[str, str]: salt, hash
         """
         return utils.deserialize_hash(data)
 ```
@@ -86,9 +89,9 @@
 #### Аргументы
 | Аргумент | Тип | Описание |
 |----------|-----|----------|
-| `password` | `` | Пароль |
-| `salt` | `` | Соль |
-| `hash_` | `` | Хэш |
+| `password` | `str` | Пароль |
+| `salt` | `str` | Соль |
+| `hash_` | `str` | Хэш |
 
 #### Возвращает
 | Тип | Описание |
@@ -98,13 +101,14 @@
 ```python
     def verify_hash(self, password: str, salt: str, hash_: str) -> bool:
         """Функция проверки хэша пароля.
-            Args:
-                password: Пароль
-                salt: Соль
-                hash_: Хэш
 
-            Returns:
-                bool: True, если пароль верен
+        Args:
+            password (str): Пароль
+            salt (str): Соль
+            hash_ (str): Хэш
+
+        Returns:
+            bool: True, если пароль верен
         """
         return utils.check_password(password, hash_, salt)
 ```

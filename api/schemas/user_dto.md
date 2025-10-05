@@ -34,10 +34,10 @@
     @classmethod
     def fromrow(cls, row: dict[str, Any]) -> UserDTO:
         """Создает экземпляр класса из словаря.
-        
+
         Args:
             row (dict[str, Any]): Словарь с данными пользователя
-        
+
         Returns:
             UserDTO: Экземпляр класса UserDTO
         """

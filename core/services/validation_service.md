@@ -107,7 +107,7 @@
 ```python
     async def validate_username(self, username: str) -> bool:
         """Проверка имени пользователя.
-        
+
         Требования:
         - Минимальная длина: self.config.USERNAME_MIN_LENGTH
         - Максимальная длина: self.config.USERNAME_MAX_LENGTH

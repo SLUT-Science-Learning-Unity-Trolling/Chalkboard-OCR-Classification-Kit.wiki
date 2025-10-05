@@ -70,6 +70,7 @@
         self, query: dict[str, Any], limit: int
     ) -> list[dict[str, Any]]:
         """Получение нескольких объектов.
+
         Args:
             query (dict[str, Any]): Поисковый запрос
             limit (int): Кол-во объектов
@@ -128,6 +129,7 @@
     @abstractmethod
     async def delete(self, query: dict[str, Any]) -> bool:
         """Удаление объекта.
+
         Args:
             query (dict[str, Any]): Поисковый запрос
 
