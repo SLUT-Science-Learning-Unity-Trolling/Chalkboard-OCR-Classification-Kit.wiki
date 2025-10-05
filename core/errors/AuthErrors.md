@@ -1,9 +1,10 @@
 ## Класс PasswordDontMatch
 
 **Исключение, возникающее при несовпадении паролей.**
+![Класс PasswordDontMatch](../../../docs/diagrams/PasswordDontMatch_diagram.png)
 
 ---
-## init:
+## def init:
 #### Конструктор.
 
 #### Аргументы
@@ -26,9 +27,10 @@
 ## Класс EmailValidationError
 
 **Исключение, возникающее при невалидном email.**
+![Класс EmailValidationError](../../../docs/diagrams/EmailValidationError_diagram.png)
 
 ---
-## init:
+## def init:
 #### Конструктор.
 
 #### Аргументы
@@ -51,9 +53,10 @@
 ## Класс EmailAlreadyTaken
 
 **Исключение, возникающее при зарегистрированном email.**
+![Класс EmailAlreadyTaken](../../../docs/diagrams/EmailAlreadyTaken_diagram.png)
 
 ---
-## init:
+## def init:
 #### Конструктор.
 
 #### Аргументы
@@ -76,9 +79,10 @@
 ## Класс UsernameAlreadyTaken
 
 **Исключение, возникающее при зарегистрированном email.**
+![Класс UsernameAlreadyTaken](../../../docs/diagrams/UsernameAlreadyTaken_diagram.png)
 
 ---
-## init:
+## def init:
 #### Конструктор.
 
 #### Аргументы
@@ -101,9 +105,10 @@
 ## Класс InvalidEmailOrPassword
 
 **Исключение, возникающее при невалидном логине или пароле.**
+![Класс InvalidEmailOrPassword](../../../docs/diagrams/InvalidEmailOrPassword_diagram.png)
 
 ---
-## init:
+## def init:
 #### Конструктор.
 
 #### Аргументы

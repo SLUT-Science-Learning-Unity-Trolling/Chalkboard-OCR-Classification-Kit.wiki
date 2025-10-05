@@ -1,6 +1,7 @@
 ## Класс UserCreateDTO
 
 **Данные для создания пользователя.**
+![Класс UserCreateDTO](../../../docs/diagrams/UserCreateDTO_diagram.png)
 
 **Args:**
 - `username`: Имя пользователя
@@ -10,6 +11,7 @@
 ## Класс UserDTO
 
 **Данные о пользователе, возвращаемые пользователю.**
+![Класс UserDTO](../../../docs/diagrams/UserDTO_diagram.png)
 
 **Args:**
 - `id`: Уникальный идентификатор пользователя
@@ -17,7 +19,7 @@
 - `email`: Email пользователя
 
 ---
-## fromrow:
+## def fromrow:
 #### Создает экземпляр класса из словаря.
 
 #### Аргументы
@@ -51,6 +53,7 @@
 ## Класс UserLoginDTO
 
 **Данные для авторизации пользователя.**
+![Класс UserLoginDTO](../../../docs/diagrams/UserLoginDTO_diagram.png)
 
 **Args:**
 - `identifier`: Email или username пользователя

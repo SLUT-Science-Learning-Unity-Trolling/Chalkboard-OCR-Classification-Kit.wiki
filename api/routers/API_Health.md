@@ -1,4 +1,4 @@
-## server_health_check:
+## def server_health_check:
 #### Проверка работы сервера.
 
 #### Возвращает
@@ -17,7 +17,7 @@ def server_health_check() -> JSONResponse:
     return JSONResponse({"status": "ok"})
 ```
 ---
-## db_health_check:
+## async def db_health_check:
 #### Проверка работы сервера и подключения к MongoDB.
 
 #### Возвращает

@@ -1,4 +1,4 @@
-## auth_user:
+## async def auth_user:
 #### Эндпоинт для авторизации пользователя с установкой JWT в cookie.
 
 #### Аргументы
@@ -54,7 +54,7 @@ async def auth_user(
         )
 ```
 ---
-## logout_user:
+## async def logout_user:
 #### Эндпоинт выхода из профиля.
 Удаляет JWT из cookie, разлогинивая пользователя.
 
@@ -73,7 +73,7 @@ async def logout_user() -> Response:
     return response
 ```
 ---
-## get_me:
+## async def get_me:
 #### Эндпоинт возвращает данные текущего пользователя.
 
 ```python

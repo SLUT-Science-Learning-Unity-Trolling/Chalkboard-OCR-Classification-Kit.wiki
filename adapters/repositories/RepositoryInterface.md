@@ -1,9 +1,10 @@
 ## Класс RepositoryInterface
 
 **Базовый репозиторий для работы с с БД.**
+![Класс RepositoryInterface](../../../docs/diagrams/RepositoryInterface_diagram.png)
 
 ---
-## init:
+## def init:
 #### Конструктор.
 
 #### Аргументы
@@ -21,7 +22,7 @@
         self.__gw = gateway
 ```
 ---
-## add:
+## async def add:
 #### Добавление нового документа/таблицы.
 
 #### Возвращает
@@ -40,7 +41,7 @@
         raise NotImplementedError
 ```
 ---
-## get_one:
+## async def get_one:
 #### Получение одного объекта.
 
 ```python
@@ -50,7 +51,7 @@
         raise NotImplementedError
 ```
 ---
-## get_many:
+## async def get_many:
 #### Получение нескольких объектов.
 
 #### Аргументы
@@ -81,7 +82,7 @@
         raise NotImplementedError
 ```
 ---
-## update:
+## async def update:
 #### Обновление объекта.
 
 #### Аргументы
@@ -112,7 +113,7 @@
         raise NotImplementedError
 ```
 ---
-## delete:
+## async def delete:
 #### Удаление объекта.
 
 #### Аргументы

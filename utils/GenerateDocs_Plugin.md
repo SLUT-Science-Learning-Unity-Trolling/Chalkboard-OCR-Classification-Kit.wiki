@@ -1,4 +1,46 @@
-## parse_google_docstring:
+## def generate_class_diagram:
+#### Генерирует UML-диаграмму классов с методами.
+
+#### Аргументы
+| Аргумент | Тип | Описание |
+|----------|-----|----------|
+| `docstrings` | `dict[str, Any]` | Словарь с документацией классов. |
+| `output_path` | `Path` | Путь к директории для сохранения диаграммы. |
+| `src_file` | `Path` | Путь к исходному файлу. |
+
+```python
+def generate_class_diagram(docstrings: dict[str, Any], output_path: Path, src_file: Path) -> None:
+    """Генерирует UML-диаграмму классов с методами.
+
+    Args:
+        docstrings (dict[str, Any]): Словарь с документацией классов.
+        output_path (Path): Путь к директории для сохранения диаграммы.
+        src_file (Path): Путь к исходному файлу.
+    """
+    output_path.mkdir(parents=True, exist_ok=True)
+    dot = Digraph(comment="Class Diagram", format="png")
+    dot.attr(rankdir='LR')
+
+    for cls_name, cls_doc in docstrings.get("classes", {}).items():
+        label_lines = [cls_name]
+        if cls_doc.get("methods"):
+            for method_name in cls_doc["methods"]:
+                label_lines.append(f"+ {method_name}()")
+        label = "\\n".join(label_lines)
+        dot.node(cls_name, label=label, shape="record")
+
+        tree = ast.parse(src_file.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, ast.ClassDef):
+                for base in node.bases:
+                    if isinstance(base, ast.Name):
+                        dot.edge(base.id, node.name)
+
+        dot.render(str(output_path / f"{cls_name}_diagram"), view=False)
+        print(f"[Diagram] UML-диаграмма сохранена в {output_path / f'{cls_name}_diagram.png'}")
+```
+---
+## def parse_google_docstring:
 #### Парсит Google-style докстринг в структуру словаря.
 
 #### Аргументы
@@ -77,7 +119,7 @@ def parse_google_docstring(docstring: str) -> dict[str, Any]:
     return sections
 ```
 ---
-## get_function_body:
+## def get_function_body:
 #### Извлекает полный исходный код функции или метода, включая сигнатуру и декораторы.
 
 #### Аргументы
@@ -117,7 +159,7 @@ def get_function_body(
     return body
 ```
 ---
-## extract_docstrings:
+## def extract_docstrings:
 #### Извлекает докстринги и тела функций/методов из Python-файла.
 
 #### Аргументы
@@ -166,17 +208,19 @@ def extract_docstrings(file_path: Path) -> dict[Any, Any]:
                         ast.get_docstring(cnode) or ""
                     )
                     method_doc["body"] = get_function_body(file_path, cnode)
+                    method_doc["is_async"] = isinstance(cnode, ast.AsyncFunctionDef)
                     class_doc["methods"][cnode.name] = method_doc
             docstrings["classes"][node.name] = class_doc
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             func_doc = parse_google_docstring(ast.get_docstring(node) or "")
             func_doc["body"] = get_function_body(file_path, node)
+            func_doc["is_async"] = isinstance(node, ast.AsyncFunctionDef)
             docstrings.setdefault("functions", {})[node.name] = func_doc
 
     return docstrings
 ```
 ---
-## format_function_md:
+## def format_function_md:
 #### Форматирует функцию или метод в Markdown с таблицами аргументов, возвращаемых значений и исключений.
 
 #### Аргументы
@@ -205,9 +249,10 @@ def format_function_md(
     Returns:
         str: Сформатированный Markdown.
     """
+    func_prefix = "async def" if doc.get("is_async") else "def"
     display_name = name.replace("__init__", "init")
-    md = [f"## {display_name}:"]
-
+    md = [f"## {func_prefix} {display_name}:"]
+    
     if doc["first_line"]:
         md.append(f"#### {doc['first_line']}")
 
@@ -272,7 +317,7 @@ def format_function_md(
     return "\n".join(md)
 ```
 ---
-## write_md:
+## def write_md:
 #### Генерирует Markdown-файл для модуля или класса.
 
 #### Аргументы
@@ -310,6 +355,11 @@ def write_md(file_path: Path, docstrings: dict[str, Any]) -> str:
             md_content.append(f"**{cls_doc['first_line']}**")
         if cls_doc.get("rest_description"):
             md_content.append(cls_doc["rest_description"])
+
+        diagram_abs_path = DOCS_DIR / "diagrams" / f"{cls_name}_diagram.png"
+        rel_diagram_path = os.path.relpath(diagram_abs_path, start=file_path.parent).replace("\\", "/")
+        md_content.append(f"![Класс {cls_name}]({rel_diagram_path})")
+
         if cls_doc.get("args"):
             md_content.append("\n**Args:**")
             for arg in cls_doc["args"].split("\n"):
@@ -336,7 +386,7 @@ def write_md(file_path: Path, docstrings: dict[str, Any]) -> str:
     return "\n".join(md_content)
 ```
 ---
-## create_docs:
+## def create_docs:
 #### Создает Markdown-документацию для всех Python-файлов из списка директорий.
 
 #### Аргументы
@@ -366,13 +416,16 @@ def create_docs(src_dirs: list[Path], dst_dir: Path) -> None:
                     and file_path.name != "__init__.py"
                 ):
                     docstrings = extract_docstrings(file_path)
+                    diagrams_dir = dst_dir / "diagrams"
+                    generate_class_diagram(docstrings, DOCS_DIR / "diagrams", file_path)
+
                     md_content = write_md(file_path, docstrings)
                     md_file = target_dir / f"{file_path.stem}.md"
                     with open(md_file, "w", encoding="utf-8") as f:
                         f.write(md_content)
 ```
 ---
-## rename_wiki_files_by_header:
+## def rename_wiki_files_by_header:
 #### Переименовывает .md файлы в .wiki_tmp на основании второй строки исходных .py файлов.
 Если вторая строка файла начинается с # , используется её содержимое (без решётки и пробелов) как новое имя Markdown-файла.
 Если такого заголовка нет, имя остаётся прежним.
@@ -380,32 +433,29 @@ def create_docs(src_dirs: list[Path], dst_dir: Path) -> None:
 #### Аргументы
 | Аргумент | Тип | Описание |
 |----------|-----|----------|
-| `local_wiki_dir` | `Path` | Локальная директория Wiki (.wiki_tmp) |
+| `WIKI_LOCAL_DIR` | `Path` | Локальная директория Wiki (.wiki_tmp) |
 | `docs_dir` | `Path` | Папка с документацией (docs/) |
 
 ```python
-def rename_wiki_files_by_header(local_wiki_dir: Path, docs_dir: Path) -> None:
+def rename_wiki_files_by_header(WIKI_LOCAL_DIR: Path, docs_dir: Path) -> None:
     """Переименовывает .md файлы в .wiki_tmp на основании второй строки исходных .py файлов.
     Если вторая строка файла начинается с # , используется её содержимое (без решётки и пробелов) как новое имя Markdown-файла.
     Если такого заголовка нет, имя остаётся прежним.
 
     Args:
-        local_wiki_dir (Path): Локальная директория Wiki (.wiki_tmp)
+        WIKI_LOCAL_DIR (Path): Локальная директория Wiki (.wiki_tmp)
         docs_dir (Path): Папка с документацией (docs/)
     """
-    for root, _, files in os.walk(local_wiki_dir):
+    for root, _, files in os.walk(WIKI_LOCAL_DIR):
         for file in files:
             if not file.endswith(".md"):
                 continue
 
             md_path = Path(root) / file
-            # Путь относительно wiki_tmp
-            rel_path = md_path.relative_to(local_wiki_dir)
-            # Ищем соответствующий .py в docs/ — без добавления "docs/" ещё раз
+            rel_path = md_path.relative_to(WIKI_LOCAL_DIR)
             py_source = docs_dir / rel_path
             py_source = py_source.with_suffix(".py")
 
-            # 🟢 Добавляем проверку всех исходных директорий, если не найдено
             if not py_source.exists():
                 for src_dir in PROJECT_DIRS:
                     possible_py = src_dir / rel_path
@@ -415,7 +465,7 @@ def rename_wiki_files_by_header(local_wiki_dir: Path, docs_dir: Path) -> None:
                         break
 
             if not py_source.exists():
-                continue  # если так и не нашли — пропускаем
+                continue
 
             try:
                 with open(py_source, encoding="utf-8") as f:
@@ -438,7 +488,7 @@ def rename_wiki_files_by_header(local_wiki_dir: Path, docs_dir: Path) -> None:
                 print(f"[Wiki] Ошибка при обработке {md_path}: {e}")
 ```
 ---
-## push_to_wiki:
+## def push_to_wiki:
 #### Копирует Markdown-документы в локальный клон Wiki и пушит изменения в удаленный репозиторий.
 
 #### Аргументы
@@ -453,14 +503,14 @@ def push_to_wiki(docs_dir: Path) -> None:
     Args:
         docs_dir (Path): Папка с сгенерированной документацией.
     """
-    if not LOCAL_WIKI_DIR.exists():
+    if not WIKI_LOCAL_DIR.exists():
         subprocess.run(
-            ["git", "clone", WIKI_REPO, str(LOCAL_WIKI_DIR)], check=True
+            ["git", "clone", WIKI_REPO, str(WIKI_LOCAL_DIR)], check=True
         )
 
     for root, _, files in os.walk(docs_dir):
         rel_path = Path(root).relative_to(docs_dir)
-        target_dir = LOCAL_WIKI_DIR / rel_path
+        target_dir = WIKI_LOCAL_DIR / rel_path
         target_dir.mkdir(parents=True, exist_ok=True)
         for file in files:
             if file.endswith(".md"):
@@ -468,11 +518,11 @@ def push_to_wiki(docs_dir: Path) -> None:
                 dst_file = target_dir / file
                 shutil.copy2(src_file, dst_file)
 
-    rename_wiki_files_by_header(LOCAL_WIKI_DIR, docs_dir)
+    rename_wiki_files_by_header(WIKI_LOCAL_DIR, docs_dir)
 
-    subprocess.run(["git", "-C", str(LOCAL_WIKI_DIR), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(WIKI_LOCAL_DIR), "add", "."], check=True)
     status = subprocess.run(
-        ["git", "-C", str(LOCAL_WIKI_DIR), "status", "--porcelain"],
+        ["git", "-C", str(WIKI_LOCAL_DIR), "status", "--porcelain"],
         capture_output=True,
         text=True,
         check=True,
@@ -482,14 +532,14 @@ def push_to_wiki(docs_dir: Path) -> None:
             [
                 "git",
                 "-C",
-                str(LOCAL_WIKI_DIR),
+                str(WIKI_LOCAL_DIR),
                 "commit",
                 "-m",
                 "[Wiki] Обновление документации",
             ],
             check=True,
         )
-        subprocess.run(["git", "-C", str(LOCAL_WIKI_DIR), "push"], check=True)
+        subprocess.run(["git", "-C", str(WIKI_LOCAL_DIR), "push"], check=True)
         print("[Wiki] Документация успешно обновлена и отправлена в Wiki.")
     else:
         print("[Wiki] Нет изменений для коммита.")

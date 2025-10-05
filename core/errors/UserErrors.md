@@ -1,9 +1,10 @@
 ## Класс UserCreationError
 
 **Исключение, возникающее при ошибке создания пользователя.**
+![Класс UserCreationError](../../../docs/diagrams/UserCreationError_diagram.png)
 
 ---
-## init:
+## def init:
 #### Конструктор.
 
 #### Аргументы

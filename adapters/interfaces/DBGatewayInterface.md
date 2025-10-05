@@ -1,9 +1,10 @@
 ## Класс DBGatewayInterface
 
 **Гейтвей для подключения к базе данных.**
+![Класс DBGatewayInterface](../../../docs/diagrams/DBGatewayInterface_diagram.png)
 
 ---
-## get_connection:
+## def get_connection:
 #### Получение или создание коннекшена.
 
 ```python

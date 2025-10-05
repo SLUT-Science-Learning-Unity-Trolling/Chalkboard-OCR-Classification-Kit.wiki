@@ -1,9 +1,10 @@
 ## Класс PasswordValidationError
 
 **Исключение, возникающее при невалидном пароле.**
+![Класс PasswordValidationError](../../../docs/diagrams/PasswordValidationError_diagram.png)
 
 ---
-## init:
+## def init:
 #### Конструктор.
 
 #### Аргументы
@@ -24,9 +25,10 @@
 ## Класс UsernameValidationError
 
 **Исключение, возникающее при невалидном пароле.**
+![Класс UsernameValidationError](../../../docs/diagrams/UsernameValidationError_diagram.png)
 
 ---
-## init:
+## def init:
 #### Конструктор.
 
 #### Аргументы

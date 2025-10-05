@@ -1,9 +1,10 @@
 ## Класс UserService
 
 **Сервис для работы с пользователями.**
+![Класс UserService](../../../docs/diagrams/UserService_diagram.png)
 
 ---
-## init:
+## def init:
 #### Конструктор.
 
 #### Аргументы
@@ -34,7 +35,7 @@
         self._validator = validator
 ```
 ---
-## create_user:
+## async def create_user:
 #### Создает нового пользователя.
 Проверяет корректность пароля, уникальность имени пользователя и email,
 валидирует email и создает хэш пароля.
@@ -130,7 +131,7 @@
         return User(**user)
 ```
 ---
-## get_user_by_id:
+## async def get_user_by_id:
 #### Возвращает пользователя по ID.
 
 #### Аргументы
@@ -157,7 +158,7 @@
         return user
 ```
 ---
-## does_user_exists:
+## async def does_user_exists:
 #### Проверяет, существует ли пользователь по username или email.
 
 #### Аргументы
