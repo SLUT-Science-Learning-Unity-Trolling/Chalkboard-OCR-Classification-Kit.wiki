@@ -1,7 +1,10 @@
+# Модуль db
+
+Модуль содержит интерфейс DBGatewayInterface для работы с базой данных.
+
 ## Класс DBGatewayInterface
 
 **Гейтвей для подключения к базе данных.**
-![Класс DBGatewayInterface](../../../docs/diagrams/DBGatewayInterface_diagram.png)
 
 ---
 ## def get_connection:

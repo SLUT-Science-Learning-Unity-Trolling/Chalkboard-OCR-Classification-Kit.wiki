@@ -1,7 +1,10 @@
+# Модуль security_service
+
+Модуль содержит класс SecurityService для работы с хэшированием паролей.
+
 ## Класс SecurityService
 
 **Секьюрити сервис для работы с сессиями и т.п.**
-![Класс SecurityService](../../../docs/diagrams/SecurityService_diagram.png)
 
 ---
 ## def hash_password:

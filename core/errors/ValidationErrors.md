@@ -1,7 +1,10 @@
+# Модуль validation
+
+Модуль, содержащий исключения для сервиса валидации.
+
 ## Класс PasswordValidationError
 
 **Исключение, возникающее при невалидном пароле.**
-![Класс PasswordValidationError](../../../docs/diagrams/PasswordValidationError_diagram.png)
 
 ---
 ## def init:
@@ -25,7 +28,6 @@
 ## Класс UsernameValidationError
 
 **Исключение, возникающее при невалидном пароле.**
-![Класс UsernameValidationError](../../../docs/diagrams/UsernameValidationError_diagram.png)
 
 ---
 ## def init:

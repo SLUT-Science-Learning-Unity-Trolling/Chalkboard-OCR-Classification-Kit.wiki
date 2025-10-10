@@ -1,7 +1,10 @@
+# Модуль user_dto
+
+Модуль содержит схемы для работы с пользователями.
+
 ## Класс UserCreateDTO
 
 **Данные для создания пользователя.**
-![Класс UserCreateDTO](../../../docs/diagrams/UserCreateDTO_diagram.png)
 
 **Args:**
 - `username`: Имя пользователя
@@ -11,7 +14,6 @@
 ## Класс UserDTO
 
 **Данные о пользователе, возвращаемые пользователю.**
-![Класс UserDTO](../../../docs/diagrams/UserDTO_diagram.png)
 
 **Args:**
 - `id`: Уникальный идентификатор пользователя
@@ -53,7 +55,6 @@
 ## Класс UserLoginDTO
 
 **Данные для авторизации пользователя.**
-![Класс UserLoginDTO](../../../docs/diagrams/UserLoginDTO_diagram.png)
 
 **Args:**
 - `identifier`: Email или username пользователя

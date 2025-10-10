@@ -1,7 +1,10 @@
+# Модуль user
+
+Модуль, содержащий исключения для сервиса пользователей.
+
 ## Класс UserCreationError
 
 **Исключение, возникающее при ошибке создания пользователя.**
-![Класс UserCreationError](../../../docs/diagrams/UserCreationError_diagram.png)
 
 ---
 ## def init:

@@ -1,5 +1,11 @@
-## async def create_user:
+# Модуль user
+
+Модуль содержит эндпоинты для работы с пользователями.
+
+## def create_user:
 #### Эндпоинт создания пользователя.
+#### Маршруты:
+- `@post( "/users/create", status_code=HTTP_201_CREATED, dto=DataclassDTO[UserCreateDTO], return_dto=DataclassDTO[UserDTO], )`
 
 #### Аргументы
 | Аргумент | Тип | Описание |
@@ -13,6 +19,11 @@
 | `UserDTO` | Данные пользователя |
 
 ```python
+@post(
+    "/users/create",
+    status_code=HTTP_201_CREATED,
+    dto=DataclassDTO[UserCreateDTO],
+    return_dto=DataclassDTO[UserDTO],
 )
 async def create_user(
     data: UserCreateDTO,
@@ -38,13 +49,13 @@ async def create_user(
         return UserDTO.fromrow(user.__dict__)
 
     except (
-        PasswordDontMatch,
+        PasswordDontMatchError,
         PasswordValidationError,
         EmailValidationError,
         UsernameValidationError,
-        EmailAlreadyTaken,
-        UsernameAlreadyTaken,
+        EmailAlreadyTakenError,
+        UsernameAlreadyTakenError,
     ) as e:
-        raise HTTPException(status_code=HTTP_400_BAD_REQUEST, detail=str(e))
+        raise HTTPException(status_code=HTTP_400_BAD_REQUEST, detail=str(e)) from e
 ```
 ---

@@ -1,45 +1,7 @@
-## def generate_class_diagram:
-#### Генерирует UML-диаграмму классов с методами.
+# Модуль generate_docs
 
-#### Аргументы
-| Аргумент | Тип | Описание |
-|----------|-----|----------|
-| `docstrings` | `dict[str, Any]` | Словарь с документацией классов. |
-| `output_path` | `Path` | Путь к директории для сохранения диаграммы. |
-| `src_file` | `Path` | Путь к исходному файлу. |
+Модуль для генерации Markdown-документации.
 
-```python
-def generate_class_diagram(docstrings: dict[str, Any], output_path: Path, src_file: Path) -> None:
-    """Генерирует UML-диаграмму классов с методами.
-
-    Args:
-        docstrings (dict[str, Any]): Словарь с документацией классов.
-        output_path (Path): Путь к директории для сохранения диаграммы.
-        src_file (Path): Путь к исходному файлу.
-    """
-    output_path.mkdir(parents=True, exist_ok=True)
-    dot = Digraph(comment="Class Diagram", format="png")
-    dot.attr(rankdir='LR')
-
-    for cls_name, cls_doc in docstrings.get("classes", {}).items():
-        label_lines = [cls_name]
-        if cls_doc.get("methods"):
-            for method_name in cls_doc["methods"]:
-                label_lines.append(f"+ {method_name}()")
-        label = "\\n".join(label_lines)
-        dot.node(cls_name, label=label, shape="record")
-
-        tree = ast.parse(src_file.read_text(encoding="utf-8"))
-        for node in tree.body:
-            if isinstance(node, ast.ClassDef):
-                for base in node.bases:
-                    if isinstance(base, ast.Name):
-                        dot.edge(base.id, node.name)
-
-        dot.render(str(output_path / f"{cls_name}_diagram"), view=False)
-        print(f"[Diagram] UML-диаграмма сохранена в {output_path / f'{cls_name}_diagram.png'}")
-```
----
 ## def parse_google_docstring:
 #### Парсит Google-style докстринг в структуру словаря.
 
@@ -119,46 +81,6 @@ def parse_google_docstring(docstring: str) -> dict[str, Any]:
     return sections
 ```
 ---
-## def get_function_body:
-#### Извлекает полный исходный код функции или метода, включая сигнатуру и декораторы.
-
-#### Аргументы
-| Аргумент | Тип | Описание |
-|----------|-----|----------|
-| `file_path` | `Path` | Путь к файлу с исходным кодом. |
-| `node` | `ast.AST` | AST-узел функции или метода. |
-
-#### Возвращает
-| Тип | Описание |
-|-----|----------|
-| `str` | Текст исходного кода функции. |
-
-```python
-def get_function_body(
-    file_path: Path, node: ast.FunctionDef | ast.AsyncFunctionDef
-) -> str:
-    """Извлекает полный исходный код функции или метода, включая сигнатуру и декораторы.
-
-    Args:
-        file_path (Path): Путь к файлу с исходным кодом.
-        node (ast.AST): AST-узел функции или метода.
-
-    Returns:
-        str: Текст исходного кода функции.
-    """
-    with open(file_path, encoding="utf-8") as f:
-        lines = f.readlines()
-    start_line = node.lineno - 1
-    end_line = node.end_lineno
-
-    if hasattr(node, "decorator_list") and node.decorator_list:
-        decorator_start = node.lineno - 1 - len(node.decorator_list)
-        start_line = decorator_start
-
-    body = "".join(lines[start_line:end_line]).rstrip()
-    return body
-```
----
 ## def extract_docstrings:
 #### Извлекает докстринги и тела функций/методов из Python-файла.
 
@@ -204,20 +126,67 @@ def extract_docstrings(file_path: Path) -> dict[Any, Any]:
             class_doc["methods"] = {}
             for cnode in node.body:
                 if isinstance(cnode, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    method_doc = parse_google_docstring(
-                        ast.get_docstring(cnode) or ""
-                    )
+                    method_doc = parse_google_docstring(ast.get_docstring(cnode) or "")
                     method_doc["body"] = get_function_body(file_path, cnode)
-                    method_doc["is_async"] = isinstance(cnode, ast.AsyncFunctionDef)
                     class_doc["methods"][cnode.name] = method_doc
             docstrings["classes"][node.name] = class_doc
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             func_doc = parse_google_docstring(ast.get_docstring(node) or "")
             func_doc["body"] = get_function_body(file_path, node)
-            func_doc["is_async"] = isinstance(node, ast.AsyncFunctionDef)
             docstrings.setdefault("functions", {})[node.name] = func_doc
 
     return docstrings
+```
+---
+## def get_function_body:
+#### Извлекает полный исходный код функции или метода, включая сигнатуру и декораторы.
+
+#### Аргументы
+| Аргумент | Тип | Описание |
+|----------|-----|----------|
+| `file_path` | `Path` | Путь к файлу с исходным кодом. |
+| `node` | `ast.AST` | AST-узел функции или метода. |
+
+#### Возвращает
+| Тип | Описание |
+|-----|----------|
+| `str` | Текст исходного кода функции. |
+
+```python
+def get_function_body(
+    file_path: Path, node: ast.FunctionDef | ast.AsyncFunctionDef
+) -> str:
+    """Извлекает полный исходный код функции или метода, включая сигнатуру и декораторы.
+
+    Args:
+        file_path (Path): Путь к файлу с исходным кодом.
+        node (ast.AST): AST-узел функции или метода.
+
+    Returns:
+        str: Текст исходного кода функции.
+    """
+    with open(file_path, encoding="utf-8") as f:
+        lines = f.readlines()
+
+    start_line = node.lineno - 1
+    if hasattr(node, "decorator_list") and node.decorator_list:
+        decorator_start = min(decorator.lineno - 1 for decorator in node.decorator_list)
+        start_line = decorator_start
+        while start_line > 0 and lines[start_line - 1].strip().startswith("@"):
+            start_line -= 1
+
+    end_line: int = node.end_lineno or start_line + 1
+
+    while end_line < len(lines):
+        line = lines[end_line].strip()
+        if line and line.startswith("@"):
+            break
+        if line and not line.startswith(" "):
+            break
+        end_line += 1
+
+    body = "".join(lines[start_line:end_line]).rstrip()
+    return body
 ```
 ---
 ## def format_function_md:
@@ -236,9 +205,7 @@ def extract_docstrings(file_path: Path) -> dict[Any, Any]:
 | `str` | Сформатированный Markdown. |
 
 ```python
-def format_function_md(
-    name: str, doc: dict[str, Any], is_method: bool = False
-) -> str:
+def format_function_md(name: str, doc: dict[str, Any], is_method: bool = False) -> str:
     """Форматирует функцию или метод в Markdown с таблицами аргументов, возвращаемых значений и исключений.
 
     Args:
@@ -249,16 +216,36 @@ def format_function_md(
     Returns:
         str: Сформатированный Markdown.
     """
-    func_prefix = "async def" if doc.get("is_async") else "def"
     display_name = name.replace("__init__", "init")
-    md = [f"## {func_prefix} {display_name}:"]
-    
+    is_async = doc["body"].strip().startswith("async def")
+    prefix = "async def" if is_async else "def"
+    md = [f"## {prefix} {display_name}:"]
+
     if doc["first_line"]:
         md.append(f"#### {doc['first_line']}")
 
     if doc["rest_description"]:
         md.append(doc["rest_description"])
 
+    # HTTP route
+    if "@" in doc["body"]:
+        route_lines: list[str] = []
+        current_route: list[str] = []
+        for line in doc["body"].splitlines():
+            line_strip = line.strip()
+            if line_strip.startswith(("@get", "@post", "@put", "@delete")) or (
+                current_route and line_strip
+            ):
+                current_route.append(line_strip)
+                if line_strip.endswith(")"):
+                    route_lines.append(" ".join(current_route))
+                    current_route = []
+        if route_lines:
+            md.append("#### Маршруты:")
+            for route in route_lines:
+                md.append(f"- `{route}`")
+
+    # Аргументы
     if doc["args"]:
         md.append("\n#### Аргументы")
         md.append("| Аргумент | Тип | Описание |")
@@ -269,12 +256,9 @@ def format_function_md(
                 if len(parts) == 2:
                     name_type = parts[0].strip()
                     desc = parts[1].strip()
-
                     if "(" in name_type and ")" in name_type:
                         arg_name = name_type.split("(")[0].strip()
-                        arg_type = (
-                            name_type.split("(")[1].replace(")", "").strip()
-                        )
+                        arg_type = name_type.split("(")[1].replace(")", "").strip()
                     else:
                         arg_name = name_type
                         arg_type = ""
@@ -282,6 +266,7 @@ def format_function_md(
                 else:
                     md.append(f"| `{arg.strip()}` | | |")
 
+    # Возвращаемое значение
     if doc["returns"] and doc["returns"].strip().lower() != "none":
         md.append("\n#### Возвращает")
         md.append("| Тип | Описание |")
@@ -296,6 +281,7 @@ def format_function_md(
                 else:
                     md.append(f"| `{ret.strip()}` | |")
 
+    # Исключения
     if doc["raises"]:
         md.append("\n#### Исключения")
         md.append("| Исключение | Описание |")
@@ -345,9 +331,7 @@ def write_md(file_path: Path, docstrings: dict[str, Any]) -> str:
     md_content = []
 
     if docstrings.get("module"):
-        md_content.append(
-            f"# Модуль {file_path.stem}\n\n{docstrings['module']}\n"
-        )
+        md_content.append(f"# Модуль {file_path.stem}\n\n{docstrings['module']}\n")
 
     for cls_name, cls_doc in docstrings.get("classes", {}).items():
         md_content.append(f"## Класс {cls_name}\n")
@@ -355,11 +339,6 @@ def write_md(file_path: Path, docstrings: dict[str, Any]) -> str:
             md_content.append(f"**{cls_doc['first_line']}**")
         if cls_doc.get("rest_description"):
             md_content.append(cls_doc["rest_description"])
-
-        diagram_abs_path = DOCS_DIR / "diagrams" / f"{cls_name}_diagram.png"
-        rel_diagram_path = os.path.relpath(diagram_abs_path, start=file_path.parent).replace("\\", "/")
-        md_content.append(f"![Класс {cls_name}]({rel_diagram_path})")
-
         if cls_doc.get("args"):
             md_content.append("\n**Args:**")
             for arg in cls_doc["args"].split("\n"):
@@ -404,7 +383,7 @@ def create_docs(src_dirs: list[Path], dst_dir: Path) -> None:
         dst_dir (Path): Папка, куда будут сохранены сгенерированные Markdown-файлы.
     """
     for src_dir in src_dirs:
-        for root, dirs, files in os.walk(src_dir):
+        for root, _dirs, files in os.walk(src_dir):
             rel_path = Path(root).relative_to(src_dir)
             target_dir = dst_dir / rel_path
             target_dir.mkdir(parents=True, exist_ok=True)
@@ -416,9 +395,6 @@ def create_docs(src_dirs: list[Path], dst_dir: Path) -> None:
                     and file_path.name != "__init__.py"
                 ):
                     docstrings = extract_docstrings(file_path)
-                    diagrams_dir = dst_dir / "diagrams"
-                    generate_class_diagram(docstrings, DOCS_DIR / "diagrams", file_path)
-
                     md_content = write_md(file_path, docstrings)
                     md_file = target_dir / f"{file_path.stem}.md"
                     with open(md_file, "w", encoding="utf-8") as f:
@@ -433,26 +409,27 @@ def create_docs(src_dirs: list[Path], dst_dir: Path) -> None:
 #### Аргументы
 | Аргумент | Тип | Описание |
 |----------|-----|----------|
-| `WIKI_LOCAL_DIR` | `Path` | Локальная директория Wiki (.wiki_tmp) |
+| `local_wiki_dir` | `Path` | Локальная директория Wiki (.wiki_tmp) |
 | `docs_dir` | `Path` | Папка с документацией (docs/) |
 
 ```python
-def rename_wiki_files_by_header(WIKI_LOCAL_DIR: Path, docs_dir: Path) -> None:
+def rename_wiki_files_by_header(local_wiki_dir: Path, docs_dir: Path) -> None:
     """Переименовывает .md файлы в .wiki_tmp на основании второй строки исходных .py файлов.
+
     Если вторая строка файла начинается с # , используется её содержимое (без решётки и пробелов) как новое имя Markdown-файла.
     Если такого заголовка нет, имя остаётся прежним.
 
     Args:
-        WIKI_LOCAL_DIR (Path): Локальная директория Wiki (.wiki_tmp)
+        local_wiki_dir (Path): Локальная директория Wiki (.wiki_tmp)
         docs_dir (Path): Папка с документацией (docs/)
     """
-    for root, _, files in os.walk(WIKI_LOCAL_DIR):
+    for root, _, files in os.walk(local_wiki_dir):
         for file in files:
             if not file.endswith(".md"):
                 continue
 
             md_path = Path(root) / file
-            rel_path = md_path.relative_to(WIKI_LOCAL_DIR)
+            rel_path = md_path.relative_to(local_wiki_dir)
             py_source = docs_dir / rel_path
             py_source = py_source.with_suffix(".py")
 
@@ -481,9 +458,7 @@ def rename_wiki_files_by_header(WIKI_LOCAL_DIR: Path, docs_dir: Path) -> None:
                     new_md_path = md_path.with_name(new_md_name)
                     if new_md_path != md_path:
                         os.rename(md_path, new_md_path)
-                        print(
-                            f"[Wiki] Переименован: {md_path.name} → {new_md_name}"
-                        )
+                        print(f"[Wiki] Переименован: {md_path.name} → {new_md_name}")
             except Exception as e:
                 print(f"[Wiki] Ошибка при обработке {md_path}: {e}")
 ```
@@ -503,14 +478,12 @@ def push_to_wiki(docs_dir: Path) -> None:
     Args:
         docs_dir (Path): Папка с сгенерированной документацией.
     """
-    if not WIKI_LOCAL_DIR.exists():
-        subprocess.run(
-            ["git", "clone", WIKI_REPO, str(WIKI_LOCAL_DIR)], check=True
-        )
+    if not LOCAL_WIKI_DIR.exists():
+        subprocess.run(["git", "clone", WIKI_REPO, str(LOCAL_WIKI_DIR)], check=True)
 
     for root, _, files in os.walk(docs_dir):
         rel_path = Path(root).relative_to(docs_dir)
-        target_dir = WIKI_LOCAL_DIR / rel_path
+        target_dir = LOCAL_WIKI_DIR / rel_path
         target_dir.mkdir(parents=True, exist_ok=True)
         for file in files:
             if file.endswith(".md"):
@@ -518,11 +491,11 @@ def push_to_wiki(docs_dir: Path) -> None:
                 dst_file = target_dir / file
                 shutil.copy2(src_file, dst_file)
 
-    rename_wiki_files_by_header(WIKI_LOCAL_DIR, docs_dir)
+    rename_wiki_files_by_header(LOCAL_WIKI_DIR, docs_dir)
 
-    subprocess.run(["git", "-C", str(WIKI_LOCAL_DIR), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(LOCAL_WIKI_DIR), "add", "."], check=True)
     status = subprocess.run(
-        ["git", "-C", str(WIKI_LOCAL_DIR), "status", "--porcelain"],
+        ["git", "-C", str(LOCAL_WIKI_DIR), "status", "--porcelain"],
         capture_output=True,
         text=True,
         check=True,
@@ -532,14 +505,14 @@ def push_to_wiki(docs_dir: Path) -> None:
             [
                 "git",
                 "-C",
-                str(WIKI_LOCAL_DIR),
+                str(LOCAL_WIKI_DIR),
                 "commit",
                 "-m",
                 "[Wiki] Обновление документации",
             ],
             check=True,
         )
-        subprocess.run(["git", "-C", str(WIKI_LOCAL_DIR), "push"], check=True)
+        subprocess.run(["git", "-C", str(LOCAL_WIKI_DIR), "push"], check=True)
         print("[Wiki] Документация успешно обновлена и отправлена в Wiki.")
     else:
         print("[Wiki] Нет изменений для коммита.")

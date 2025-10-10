@@ -1,5 +1,11 @@
+# Модуль health
+
+Модуль содержит эндпоинты для проверки работы сервера и подключения к MongoDB.
+
 ## def server_health_check:
 #### Проверка работы сервера.
+#### Маршруты:
+- `@get("/health/server", status_code=HTTP_200_OK)`
 
 #### Возвращает
 | Тип | Описание |
@@ -17,8 +23,10 @@ def server_health_check() -> JSONResponse:
     return JSONResponse({"status": "ok"})
 ```
 ---
-## async def db_health_check:
+## def db_health_check:
 #### Проверка работы сервера и подключения к MongoDB.
+#### Маршруты:
+- `@get("/health/db", status_code=HTTP_200_OK)`
 
 #### Возвращает
 | Тип | Описание |

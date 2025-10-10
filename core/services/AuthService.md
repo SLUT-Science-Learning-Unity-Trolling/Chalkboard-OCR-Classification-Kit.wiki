@@ -1,8 +1,11 @@
+# Модуль auth_service
+
+Модуль содержит класс AuthService для аутентификации пользователей.
+
 ## Класс AuthService
 
 **Сервис для аутентификации пользователей.**
 Обрабатывает логин пользователей, проверку пароля и генерацию JWT-токенов.
-![Класс AuthService](../../../docs/diagrams/AuthService_diagram.png)
 
 ---
 ## def init:
@@ -78,13 +81,11 @@
 
         user = await self._repo.get_one(query)
         if not user:
-            raise InvalidEmailOrPassword
+            raise InvalidEmailOrPasswordError
 
         hash, salt = self._security.deserialize_hash(user["password_hash"])
-        if not self._security.verify_hash(
-            password=password, salt=salt, hash_=hash
-        ):
-            raise InvalidEmailOrPassword
+        if not self._security.verify_hash(password=password, salt=salt, hash_=hash):
+            raise InvalidEmailOrPasswordError
 
         payload = jam.make_payload(
             exp=config.JWT_EXPIRE_TIME,
@@ -106,7 +107,7 @@
         return user_dto, token
 ```
 ---
-## async def get_current_user:
+## def get_current_user:
 #### Возвращает текущего авторизованного пользователя.
 Проверяет JWT-токен в cookies запроса, извлекает пользователя из базы
 через UserService и возвращает его DTO.
@@ -126,7 +127,7 @@
     @staticmethod
     async def get_current_user(
         request: Request, container: Container
-    ) -> Optional[UserDTO]:
+    ) -> UserDTO | None:
         """Возвращает текущего авторизованного пользователя.
 
         Проверяет JWT-токен в cookies запроса, извлекает пользователя из базы
